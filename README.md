@@ -10,6 +10,13 @@ Built with Flask, SQLite, and Chart.js, the project demonstrates backend
 development, role-based authentication, database design, academic record
 management, and interactive data visualization.
 
+  ## 🚀 Live Demo
+
+Check out the deployed application here:
+
+[🎓 Student Ledger — Live Demo](https://student-ledger-63cf.onrender.com)
+
+
 ## 🚀 Features
 
 ### 🔐 Role-Based Access Control (RBAC)
@@ -152,11 +159,6 @@ python -c "import secrets; print(secrets.token_hex(32))"
 - Dynamic data visualization with Chart.js
 - Responsive, print-aware UI design
 
-  ## 🚀 Live Demo
-
-Check out the deployed application here:
-
-[🎓 Student Ledger — Live Demo](https://student-ledger-63cf.onrender.com)
 
 ## 📸 Screenshots
 
