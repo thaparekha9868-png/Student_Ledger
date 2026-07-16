@@ -152,6 +152,12 @@ python -c "import secrets; print(secrets.token_hex(32))"
 - Dynamic data visualization with Chart.js
 - Responsive, print-aware UI design
 
+  ## 🚀 Live Demo
+
+Check out the deployed application here:
+
+[🎓 Student Ledger — Live Demo](https://student-ledger-63cf.onrender.com)
+
 ## 📸 Screenshots
 
 _Add screenshots of the login page, admin dashboard, teacher grade entry,
