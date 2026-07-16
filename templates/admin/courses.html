@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Curriculum{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Curriculum</p>
+  <h1>Course catalogue</h1>
+  <p class="sub">The full CSIT course list by semester, with the faculty assigned to teach it.</p>
+</header>
+
+<section class="ledger-card form-card">
+  <h2>Add a course</h2>
+  <form method="POST" class="form-grid">
+    <label><span>Course code</span><input type="text" name="code" placeholder="CSIT501" required></label>
+    <label><span>Course name</span><input type="text" name="name" required></label>
+    <label><span>Credit hours</span><input type="number" step="0.5" name="credit_hours" value="3" required></label>
+    <label>
+      <span>Semester</span>
+      <select name="semester" required>
+        {% for i in range(1,9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Assigned faculty</span>
+      <select name="teacher_id">
+        <option value="">— Unassigned —</option>
+        {% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Add course</button></div>
+  </form>
+</section>
+
+<section class="ledger-card">
+  <table class="ledger-table">
+    <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Semester</th><th>Faculty</th><th></th></tr></thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td class="mono">{{ c.code }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.credit_hours }}</td>
+        <td>Semester {{ c.semester }}</td>
+        <td class="muted">{{ c.teacher_name or 'Unassigned' }}</td>
+        <td class="row-actions">
+          <form method="POST" action="{{ url_for('admin_delete_course', course_id=c.id) }}"
+                onsubmit="return confirm('Remove {{ c.code }} from the curriculum?');" class="inline-form">
+            <button type="submit" class="link link-danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No courses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

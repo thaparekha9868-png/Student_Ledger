@@ -1,0 +1,83 @@
+<div class="transcript">
+  <div class="transcript-head">
+    <div>
+      <p class="eyebrow">Academic Ledger</p>
+      <h1>{{ student.full_name }}</h1>
+      <p class="sub mono">{{ student.roll_no }} &middot; {{ student.department }} Department &middot; Enrolled {{ student.enrollment_year }}</p>
+    </div>
+    <div class="cgpa-badge">
+      <span class="cgpa-num">{{ '%.2f'|format(cgpa) }}</span>
+      <span class="cgpa-label">CGPA / 4.00</span>
+    </div>
+  </div>
+
+  {% if chart_labels %}
+  <section class="ledger-card">
+    <h2>GPA by semester</h2>
+    <canvas id="gpaChart" height="180"></canvas>
+  </section>
+  {% endif %}
+
+  {% for sem in semester_gpa %}
+  <section class="ledger-card semester-block">
+    <div class="card-head-row">
+      <h2>Semester {{ sem.semester }}</h2>
+      {% if sem.gpa is not none %}<span class="gpa-chip">GPA {{ '%.2f'|format(sem.gpa) }}</span>{% endif %}
+    </div>
+    <table class="ledger-table">
+      <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Marks</th><th>Grade</th></tr></thead>
+      <tbody>
+        {% for c in sem.courses %}
+        <tr>
+          <td class="mono">{{ c.code }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.credit_hours }}</td>
+          <td>{{ c.marks if c.marks is not none else '—' }}</td>
+          <td>
+            {% if c.grade_letter %}
+            <span class="grade-pill grade-{{ c.grade_letter[0]|lower }}">{{ c.grade_letter }}</span>
+            {% else %}<span class="muted">pending</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% else %}
+  <section class="ledger-card"><p class="empty">No enrolments on record yet.</p></section>
+  {% endfor %}
+</div>
+
+{% if chart_labels %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const oxblood = getComputedStyle(document.documentElement).getPropertyValue('--oxblood').trim();
+const brass = getComputedStyle(document.documentElement).getPropertyValue('--brass').trim();
+const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+const line = getComputedStyle(document.documentElement).getPropertyValue('--slate-line').trim();
+new Chart(document.getElementById('gpaChart'), {
+  type: 'line',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [{
+      label: 'GPA',
+      data: {{ chart_data|tojson }},
+      borderColor: oxblood,
+      backgroundColor: 'rgba(184,134,11,0.15)',
+      pointBackgroundColor: brass,
+      pointRadius: 5,
+      borderWidth: 2,
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0, max: 4, grid: { color: line }, ticks: { color: ink } },
+      x: { grid: { display: false }, ticks: { color: ink } }
+    }
+  }
+});
+</script>
+{% endif %}

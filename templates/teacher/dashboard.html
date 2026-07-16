@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Faculty</p>
+  <h1>Your assigned courses</h1>
+  <p class="sub">Select a course to open its marks ledger.</p>
+</header>
+
+<section class="course-grid">
+  {% for c in courses %}
+  <a href="{{ url_for('teacher_course', course_id=c.id) }}" class="course-card">
+    <span class="mono course-code">{{ c.code }}</span>
+    <h2>{{ c.name }}</h2>
+    <div class="course-meta">
+      <span>Semester {{ c.semester }}</span>
+      <span>{{ c.credit_hours }} credits</span>
+      <span>{{ c.student_count }} students</span>
+    </div>
+  </a>
+  {% else %}
+  <p class="empty">No courses assigned to you yet — ask the registrar to assign one.</p>
+  {% endfor %}
+</section>
+{% endblock %}

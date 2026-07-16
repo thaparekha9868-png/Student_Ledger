@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Faculty{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Faculty</p>
+  <h1>Department faculty</h1>
+  <p class="sub">Everyone with teaching access to a course.</p>
+</header>
+
+<section class="ledger-card form-card">
+  <h2>Add a faculty member</h2>
+  <form method="POST" class="form-grid">
+    <label><span>Full name</span><input type="text" name="full_name" required></label>
+    <label><span>Designation</span><input type="text" name="designation" placeholder="Lecturer"></label>
+    <label><span>Username</span><input type="text" name="username" required></label>
+    <label><span>Temporary password</span><input type="text" name="password" required></label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Add faculty member</button></div>
+  </form>
+</section>
+
+<section class="ledger-card">
+  <table class="ledger-table">
+    <thead><tr><th>Name</th><th>Designation</th><th>Courses assigned</th><th></th></tr></thead>
+    <tbody>
+      {% for t in teachers %}
+      <tr>
+        <td>{{ t.full_name }}</td>
+        <td class="muted">{{ t.designation or '—' }}</td>
+        <td>{{ t.course_count }}</td>
+        <td class="row-actions">
+          <form method="POST" action="{{ url_for('admin_reset_teacher_password', teacher_id=t.id) }}"
+                onsubmit="return confirm('Reset the password for {{ t.full_name }}? A new temporary one will be shown once.');" class="inline-form">
+            <button type="submit" class="link">Reset password</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No faculty registered yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

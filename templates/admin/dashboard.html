@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Registrar's Dashboard{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Registrar's Office</p>
+  <div class="card-head-row">
+    <div>
+      <h1>The Register, at a glance</h1>
+      <p class="sub">Departmental overview of enrolment, faculty and academic standing.</p>
+    </div>
+    {% if session_role == 'admin' %}
+    <form method="POST" action="{{ url_for('admin_reset_demo') }}"
+          onsubmit="return confirm('Reset all data back to the original demo state? Anything added or changed will be lost.');">
+      <button type="submit" class="btn btn-ghost">Reset demo data</button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+
+<section class="stat-row">
+  <div class="stat-card">
+    <span class="stat-num">{{ total_students }}</span>
+    <span class="stat-label">Students enrolled</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ total_teachers }}</span>
+    <span class="stat-label">Faculty members</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">{{ total_courses }}</span>
+    <span class="stat-label">Courses in curriculum</span>
+  </div>
+</section>
+
+<section class="chart-row">
+  <div class="ledger-card">
+    <h2>Average grade point by semester</h2>
+    <canvas id="semChart" height="220"></canvas>
+  </div>
+  <div class="ledger-card">
+    <h2>Grade distribution</h2>
+    <canvas id="gradeChart" height="220"></canvas>
+  </div>
+</section>
+
+<section class="ledger-card">
+  <div class="card-head-row">
+    <h2>Recently registered</h2>
+    <a href="{{ url_for('admin_students') }}" class="link">View all students &rarr;</a>
+  </div>
+  <table class="ledger-table">
+    <thead><tr><th>Roll No.</th><th>Name</th><th>Semester</th></tr></thead>
+    <tbody>
+      {% for s in recent_students %}
+      <tr>
+        <td class="mono">{{ s.roll_no }}</td>
+        <td>{{ s.full_name }}</td>
+        <td>Semester {{ s.current_semester }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="empty">No students registered yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+const oxblood = getComputedStyle(document.documentElement).getPropertyValue('--oxblood').trim();
+const brass = getComputedStyle(document.documentElement).getPropertyValue('--brass').trim();
+const line = getComputedStyle(document.documentElement).getPropertyValue('--slate-line').trim();
+
+new Chart(document.getElementById('semChart'), {
+  type: 'line',
+  data: {
+    labels: {{ semester_labels|tojson }},
+    datasets: [{
+      label: 'Avg. grade point',
+      data: {{ semester_avgs|tojson }},
+      borderColor: oxblood,
+      backgroundColor: 'rgba(122,30,43,0.12)',
+      borderWidth: 2,
+      pointBackgroundColor: brass,
+      pointRadius: 4,
+      fill: true,
+      tension: 0.25
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0, max: 4, grid: { color: line }, ticks: { color: ink } },
+      x: { grid: { display: false }, ticks: { color: ink } }
+    }
+  }
+});
+
+new Chart(document.getElementById('gradeChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ grade_labels|tojson }},
+    datasets: [{
+      label: 'Students',
+      data: {{ grade_counts|tojson }},
+      backgroundColor: brass,
+      borderRadius: 3,
+      maxBarThickness: 34
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: line }, ticks: { color: ink, precision: 0 } },
+      x: { grid: { display: false }, ticks: { color: ink } }
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Student Ledger{% endblock %} · Mid-West University CSIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+
+{% if session_user %}
+<div class="ledger-frame">
+  <aside class="rail">
+    <a href="{{ url_for('dashboard_redirect') }}" class="seal-mark" title="Mid-West University · CSIT Department">
+      <img src="{{ url_for('static', filename='img/mwu-logo.jpg') }}" alt="Mid-West University seal" class="seal-logo">
+    </a>
+
+    <nav class="rail-nav">
+      {% if session_role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint=='admin_dashboard' }}">Register</a>
+      <a href="{{ url_for('admin_students') }}" class="{{ 'active' if request.endpoint in ['admin_students','admin_add_student','admin_enroll'] }}">Students</a>
+      <a href="{{ url_for('admin_courses') }}" class="{{ 'active' if request.endpoint=='admin_courses' }}">Curriculum</a>
+      <a href="{{ url_for('admin_teachers') }}" class="{{ 'active' if request.endpoint=='admin_teachers' }}">Faculty</a>
+      {% elif session_role == 'teacher' %}
+      <a href="{{ url_for('teacher_dashboard') }}" class="{{ 'active' if request.endpoint in ['teacher_dashboard','teacher_course'] }}">My Courses</a>
+      {% else %}
+      <a href="{{ url_for('student_dashboard') }}" class="{{ 'active' if request.endpoint=='student_dashboard' }}">My Ledger</a>
+      {% endif %}
+    </nav>
+
+    <div class="rail-footer">
+      <div class="who">
+        <span class="who-name">{{ session_user }}</span>
+        <span class="who-role">{{ session_role }}</span>
+      </div>
+      <a href="{{ url_for('change_password') }}" class="signout">Change password</a>
+      <a href="{{ url_for('logout') }}" class="signout">Sign out</a>
+    </div>
+  </aside>
+
+  <main class="sheet">
+    <div class="flash-stack">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block guest_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

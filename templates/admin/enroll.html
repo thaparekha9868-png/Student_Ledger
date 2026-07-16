@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Enroll {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Students &middot; {{ student.roll_no }}</p>
+  <h1>Enroll {{ student.full_name }}</h1>
+  <p class="sub">Add this student to a course for a given semester.</p>
+</header>
+
+<section class="ledger-card form-card">
+  <form method="POST" class="form-grid">
+    <label>
+      <span>Course</span>
+      <select name="course_id" required>
+        {% for c in courses %}
+        <option value="{{ c.id }}">{{ c.code }} — {{ c.name }} (Sem {{ c.semester }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Semester</span>
+      <select name="semester" required>
+        {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if i==student.current_semester }}>Semester {{ i }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Enroll</button></div>
+  </form>
+</section>
+
+<section class="ledger-card">
+  <h2>Currently enrolled</h2>
+  <table class="ledger-table">
+    <thead><tr><th>Semester</th><th>Course</th><th>Marks</th><th>Grade</th></tr></thead>
+    <tbody>
+      {% for e in enrolled %}
+      <tr>
+        <td>Sem {{ e.semester }}</td>
+        <td class="mono">{{ e.code }}</td>
+        <td>{{ e.marks if e.marks is not none else '—' }}</td>
+        <td>{% if e.grade_letter %}<span class="grade-pill grade-{{ e.grade_letter[0]|lower }}">{{ e.grade_letter }}</span>{% else %}—{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">Not enrolled in any courses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

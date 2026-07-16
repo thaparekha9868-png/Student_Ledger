@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}'s Ledger{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin_students') }}" class="link back-link">&larr; Back to students</a>
+{% include "partials/ledger_body.html" %}
+{% endblock %}

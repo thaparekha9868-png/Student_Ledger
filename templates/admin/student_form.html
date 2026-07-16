@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Register a student{% endblock %}
+
+{% block content %}
+<header class="sheet-head">
+  <p class="eyebrow">Students &middot; New entry</p>
+  <h1>Register a new student</h1>
+  <p class="sub">Creates a login account and an entry in the department roll.</p>
+</header>
+
+<section class="ledger-card form-card">
+  <form method="POST" class="form-grid">
+    <label>
+      <span>Full name</span>
+      <input type="text" name="full_name" value="{{ form.full_name or '' }}" required>
+    </label>
+    <label>
+      <span>Roll number</span>
+      <input type="text" name="roll_no" placeholder="CSIT-078-04" value="{{ form.roll_no or '' }}" required>
+    </label>
+    <label>
+      <span>Username</span>
+      <input type="text" name="username" value="{{ form.username or '' }}" required>
+    </label>
+    <label>
+      <span>Temporary password</span>
+      <input type="text" name="password" required>
+    </label>
+    <label>
+      <span>Current semester</span>
+      <select name="semester" required>
+        {% for i in range(1,9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Enrollment year</span>
+      <input type="text" name="enrollment_year" placeholder="2025" value="{{ form.enrollment_year or '' }}" required>
+    </label>
+    <label>
+      <span>Email</span>
+      <input type="email" name="email" value="{{ form.email or '' }}">
+    </label>
+    <label>
+      <span>Phone</span>
+      <input type="text" name="phone" value="{{ form.phone or '' }}">
+    </label>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students') }}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">Add to register</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block bodyclass %}guest{% endblock %}
+
+{% block guest_content %}
+<div class="portal">
+  <div class="portal-card">
+    <div class="portal-seal">
+      <img src="{{ url_for('static', filename='img/mwu-logo.jpg') }}" alt="Mid-West University seal" class="seal-logo large">
+    </div>
+
+    <p class="portal-eyebrow">Mid-West University &middot; Surkhet, Karnali Province</p>
+    <h1 class="portal-title">Department of CSIT<br>Student Information Ledger</h1>
+    <p class="portal-lede">Sign in with your register credentials to view enrolment, marks and semester standing.</p>
+
+    <form method="POST" class="portal-form">
+      <label>
+        <span>Username</span>
+        <input type="text" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Sign in to the register</button>
+    </form>
+
+    <div class="flash-stack guest-flash">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
+    <details class="demo-creds">
+      <summary>Demo credentials</summary>
+      <table>
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+        <tr><td>Admin</td><td>admin</td><td>admin123</td></tr>
+        <tr><td>Teacher</td><td>teacher1</td><td>teacher123</td></tr>
+        <tr><td>Student</td><td>rekha</td><td>student123</td></tr>
+      </table>
+    </details>
+  </div>
+
+  <p class="portal-credit">Designed &amp; built by Rekha Thapa &middot; B.Sc. CSIT, Mid-West University</p>
+</div>
+{% endblock %}

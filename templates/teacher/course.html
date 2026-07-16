@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }} Marks Ledger{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('teacher_dashboard') }}" class="link back-link">&larr; Back to my courses</a>
+
+<header class="sheet-head">
+  <p class="eyebrow mono">{{ course.code }} &middot; Semester {{ course.semester }}</p>
+  <h1>{{ course.name }}</h1>
+  <p class="sub">Enter marks out of 100. Grades are calculated automatically on the 4.0 scale.</p>
+</header>
+
+<section class="ledger-card">
+  <form method="POST">
+    <table class="ledger-table editable">
+      <thead><tr><th>Roll No.</th><th>Name</th><th>Marks (/100)</th><th>Grade</th></tr></thead>
+      <tbody>
+        {% for r in roster %}
+        <tr>
+          <td class="mono">{{ r.roll_no }}</td>
+          <td>{{ r.full_name }}</td>
+          <td>
+            <input type="number" step="0.1" min="0" max="100"
+                   name="marks_{{ r.enrollment_id }}"
+                   value="{{ r.marks if r.marks is not none else '' }}"
+                   placeholder="—">
+          </td>
+          <td>
+            {% if r.grade_letter %}
+            <span class="grade-pill grade-{{ r.grade_letter[0]|lower }}">{{ r.grade_letter }}</span>
+            {% else %}<span class="muted">pending</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">No students enrolled in this course yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if roster %}
+    <div class="form-actions"><button type="submit" class="btn btn-primary stamp-on-submit">Save to ledger</button></div>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}
