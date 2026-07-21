@@ -101,14 +101,27 @@ CREATE TABLE IF NOT EXISTS teachers (
 CREATE TABLE IF NOT EXISTS students (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+    registration_no TEXT UNIQUE NOT NULL,
     roll_no TEXT UNIQUE NOT NULL,
-    department TEXT DEFAULT 'CSIT',
-    current_semester INTEGER DEFAULT 1,
+
+    date_of_birth TEXT,
+
+    degree TEXT DEFAULT 'Bachelor of Science in Computer Science and Information Technology',
+    graduate_school TEXT DEFAULT 'School of Engineering',
+    area_of_specialization TEXT DEFAULT 'Computer Science and Information Technology',
+    institution TEXT DEFAULT 'Mid-West University',
+
+    duration_of_program TEXT DEFAULT '4 Years',
     enrollment_year TEXT,
+    completion_year TEXT,
+
+    department TEXT DEFAULT 'CSIT',
+    current_semester INTEGER DEFAULT 8,
+
     email TEXT,
     phone TEXT
 );
-
 CREATE TABLE IF NOT EXISTS courses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT UNIQUE NOT NULL,
@@ -165,55 +178,113 @@ def seed_if_empty(db):
         (t2_uid, "Lecturer", "CSIT"),
     ).lastrowid
 
-    # --- Courses (typical BSc CSIT curriculum, semesters 1-2 populated for demo) ---
+    # --- Real Mid-West University BSc CSIT Curriculum ---
     courses = [
-        ("CSIT101", "Introduction to Information Technology", 3, 1, t1),
-        ("CSIT102", "C Programming", 3, 1, t2),
+        # Semester 1
+        ("CSIT101", "Fundamentals of Computer", 3, 1, t1),
+        ("CSIT102", "Programming in C", 3, 1, t2),
+        ("PHY101", "Physics", 3, 1, t1),
+        ("MAT101", "Mathematics I", 3, 1, t2),
         ("CSIT103", "Digital Logic", 3, 1, t1),
-        ("CSIT201", "Object Oriented Programming", 3, 2, t2),
-        ("CSIT202", "Database Management System", 3, 2, t1),
-        ("CSIT203", "Computer Networks", 3, 2, t2),
-        ("CSIT301", "Operating Systems", 3, 3, t1),
-        ("CSIT302", "Software Engineering", 3, 3, t2),
-        ("CSIT401", "Artificial Intelligence", 3, 4, t1),
-        ("CSIT402", "Web Technology", 3, 4, t2),
+
+        # Semester 2
+        ("CSIT201", "Discrete Structure", 3, 2, t1),
+        ("CSIT202", "Microprocessor and Assembly Language", 3, 2, t2),
+        ("CSIT203", "Object Oriented Programming", 3, 2, t1),
+        ("STA201", "Statistics", 3, 2, t2),
+        ("MAT202", "Mathematics II", 3, 2, t1),
+
+        # Semester 3
+        ("CSIT301", "Data Structure and Algorithm", 3, 3, t1),
+        ("CSIT302", "Computer Organization and Architecture", 3, 3, t2),
+        ("MAT301", "Numerical Method", 3, 3, t1),
+        ("MGT301", "Principle of Management", 3, 3, t2),
+        ("CSIT303", "Computer Network", 3, 3, t1),
+
+        # Semester 4
+        ("CSIT401", "Operating System", 3, 4, t1),
+        ("CSIT402", "Database Management System", 3, 4, t2),
+        ("ENG401", "Technical Writing", 3, 4, t1),
+        ("CSIT403", "Computer Graphics", 3, 4, t2),
+        ("CSIT404", "Theory of Computation", 3, 4, t1),
+
+        # Semester 5
+        ("CSIT501", "Artificial Intelligence", 3, 5, t1),
+        ("CSIT502", "System Analysis and Design", 3, 5, t2),
+        ("CSIT503", "Design and Analysis of Algorithm", 3, 5, t1),
+        ("CSIT504", "Compiler Design", 3, 5, t2),
+        ("MGT501", "Management Information System", 3, 5, t1),
+
+        # Semester 6
+        ("CSIT601", "Simulation and Modeling", 3, 6, t1),
+        ("CSIT602", "Software Engineering", 3, 6, t2),
+        ("CSIT603", "Web Technology", 3, 6, t1),
+        ("CSIT604", "Cryptography", 3, 6, t2),
+        ("CSIT605", "Database Administration", 3, 6, t1),
+
+        # Semester 7
+        ("CSIT701", "Advanced Java", 3, 7, t1),
+        ("CSIT702", "Real-Time System", 3, 7, t2),
+        ("CSIT703", "Data Warehousing and Data Mining", 3, 7, t1),
+        ("CSIT704", "Project Work", 3, 7, t2),
+        ("CSIT705", "Network Security", 3, 7, t1),
+
+        # Semester 8
+        ("CSIT801", "Image Processing", 3, 8, t1),
+        ("CSIT802", "Cloud Computing", 3, 8, t2),
+        ("CSIT803", "Internship", 6, 8, t1),
+        ("CSIT804", "Geographical Information System", 3, 8, t2),
     ]
+
     course_ids = {}
-    for code, name, credit, sem, tid in courses:
-        cid = db.execute(
-            "INSERT INTO courses(code,name,credit_hours,semester,teacher_id) VALUES (?,?,?,?,?)",
-            (code, name, credit, sem, tid),
-        ).lastrowid
-        course_ids[code] = cid
+    for course in courses:
+        cur = db.execute(
+            """INSERT INTO courses(code,name,credit_hours,semester,teacher_id)
+               VALUES (?,?,?,?,?)""",
+            course,
+        )
+        course_ids[course[0]] = cur.lastrowid
 
     # --- Students ---
     students = [
-        ("rekha", "student123", "Rekha Thapa", "CSIT-078-01", 2025, "thaparekha2060@gmail.com"),
-        ("sujata", "student123", "Sujata Basnet", "CSIT-078-02", 2025, "sujata@example.com"),
-        ("prakash", "student123", "Prakash Bhandari", "CSIT-078-03", 2025, "prakash@example.com"),
+        (
+            "rekha", "student123", "Rekha Thapa", "CSIT-078-01", "101",
+            "2003-04-21", "2021", "2025", "thaparekha2060@gmail.com",
+        ),
+        (
+            "samir", "student123", "Samir Thapa", "CSIT-078-02", "102",
+            "2006-07-26", "2021", "2025", "samir@gmail.com",
+        ),
+        (
+            "dipesh", "student123", "Dipesh Dahal", "CSIT-078-03", "103",
+            "2005-05-31", "2021", "2025", "dipesh@gmail.com",
+        ),
     ]
-    for uname, pwd, full, roll, year, email in students:
+
+    import random
+
+    for uname, pwd, full, reg, roll, dob, enroll, complete, email in students:
         uid = add_user(uname, pwd, "student", full)
         sid = db.execute(
-            """INSERT INTO students(user_id, roll_no, department, current_semester, enrollment_year, email)
-               VALUES (?,?,?,?,?,?)""",
-            (uid, roll, "CSIT", 4, str(year), email),
+            """INSERT INTO students(
+                   user_id, registration_no, roll_no, date_of_birth,
+                   enrollment_year, completion_year, email
+               ) VALUES (?,?,?,?,?,?,?)""",
+            (uid, reg, roll, dob, enroll, complete, email),
         ).lastrowid
 
-        # Enroll each student in semester 1-3 courses with sample marks
-        import random
-        random.seed(sid * 7)
+        random.seed(sid)
         for code, cid in course_ids.items():
             sem = next(c[3] for c in courses if c[0] == code)
-            if sem > 3:
-                continue
-            marks = round(random.uniform(52, 96), 1)
+            marks = round(random.uniform(55, 95), 1)
             letter, point = marks_to_grade(marks)
             db.execute(
-                """INSERT INTO enrollments(student_id, course_id, semester, marks, grade_letter, grade_point)
-                   VALUES (?,?,?,?,?,?)""",
+                """INSERT INTO enrollments(
+                       student_id, course_id, semester, marks, grade_letter, grade_point
+                   ) VALUES (?,?,?,?,?,?)""",
                 (sid, cid, sem, marks, letter, point),
             )
+
     db.commit()
 
 
@@ -378,7 +449,7 @@ def admin_reset_demo():
     )
     db.commit()
     seed_if_empty(db)
-    flash("Demo data has been reset to its original state.", "success")
+    flash("Demo data has been reset.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
@@ -743,3 +814,4 @@ if __name__ == "__main__":
 else:
     # also initialize when imported by a WSGI server (gunicorn on Render, etc.)
     init_db()
+    

@@ -138,6 +138,12 @@ signed in as admin, use the **Reset demo data** button on the dashboard.
    otherwise.
 7. Set these environment variables under **Environment**:
 
+## 🚀 Live Demo
+
+Check out the deployed application here:
+
+[🎓 Student Ledger — Live Demo](https://student-ledger-63cf.onrender.com)
+
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY` | Required — any long random string, keeps sessions secure |
